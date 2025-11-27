@@ -31,3 +31,19 @@ Los algoritmos implementados son los siguientes:
   Variante iterativa de la búsqueda en profundidad. Utiliza una pila en lugar de recursión para recorrer los nodos del grafo. Al igual que en la versión recursiva, genera el árbol de expansión asociado.
 
 Estos métodos permiten analizar la conectividad y estructura del grafo.
+
+
+# Proyecto 3
+
+> Implementación del algoritmo de Dijkstra.
+
+Se añade al proyecto un nuevo método para calcular los caminos más cortos desde un nodo inicial, mediante el algoritmo clásico de Dijkstra (suponiendo peso 1 en todas las aristas).
+
+	•	Calcula las distancias mínimas desde el nodo inicial.
+	•	Construye un árbol de caminos más cortos representado como un nuevo objeto Grafo.
+	•	Devuelve también un diccionario con las distancias formateadas para su exportación a .dot.
+
+El árbol generado muestra la estructura de mínimos caminos desde el nodo fuente.
+
+
+

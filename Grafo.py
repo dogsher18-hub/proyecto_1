@@ -9,7 +9,7 @@ import math
 class Grafo:
 
 
-
+    #inicializador de la clase Grafo
     def __init__(self, dirigido=False):
         """
         Inicializa un grafo vacio.
@@ -23,7 +23,7 @@ class Grafo:
         self.dirigido = dirigido
 
 
-
+    #Agregar un nodo al grafo
     def agregar_nodo(self, valor):
         """
         Agrega un nuevo nodo al grafo.
@@ -40,7 +40,7 @@ class Grafo:
         return self.nodos[valor]
 
 
-
+    #Agregar una arista al grafo
     def agregar_arista(self, origen, destino):
         """
         Agrega una arista entre dos nodos.
@@ -66,7 +66,7 @@ class Grafo:
         return arista
     
 
-
+    
     def obtener_nodo(self, valor):
         """
         Busca un nodo por su valor.
@@ -162,7 +162,7 @@ class Grafo:
         
 
 
-    def archivo_grafo(self, valor):
+    def archivo_grafo(self, valor, distancias=None):
         """
         Crea archivo del garfo.
         
@@ -174,13 +174,20 @@ class Grafo:
         """
         f = open(str(valor+".dot"), "w")
         f.write(str('graph '+valor+'={\n'))
-        f.write(";\n".join(str(nodo.obtener_valor()) for nodo in self.obtener_nodos()))
-        f.write(";\n")
+        if distancias is not None:
+            for nodo in self.obtener_nodos():
+                # "1" [label="Raiz 1"];
+                f.write(f"\"{nodo.obtener_valor()}\" "+str(distancias[nodo.obtener_valor()])+"\n")
+        else:
+            f.write(";\n".join(str(nodo.obtener_valor()) for nodo in self.obtener_nodos()))
+            f.write(";\n")
         f.write(";\n".join(str(arista) for arista in self.obtener_aristas()))
         f.write(";\n}")
         f.close()
 
-
+    ###################################################
+    ###################################################
+    ############# Generadores de grafos ###############
 
     def generar_malla(self,filas,columnas):
         """
@@ -208,7 +215,6 @@ class Grafo:
                 self.agregar_arista(origen, destino)
 
 
-
     def grafoErdosReny(self,nodos,aristas):
         """
         Genera un grafo Erdös y Rényi con los nodos especificadas.
@@ -231,6 +237,7 @@ class Grafo:
                 self.agregar_arista(origen,destino)
                 i+=1
 
+
     def grafoGilbert(self,nodos,pro):
         """
             Genera el grafo Gilbert con nodos especificos y probabilidad de conectarse a otro nodo 
@@ -250,6 +257,7 @@ class Grafo:
                 destino = f"{j}"
                 if random.random() < pro and origen != destino and self.existe_arista(origen,destino)==self.dirigido :
                     self.agregar_arista(origen,destino)
+
 
     def grafoSimple(self,nodos,r):
         """
@@ -274,6 +282,7 @@ class Grafo:
                 corx2,cory2=int(cord2[0]),int(cord2[1])
                 if math.dist([corx1, cory1], [corx2, cory2]) <= r and self.existe_arista(origen,destino)==self.dirigido and cord!=cord2:
                     self.agregar_arista(origen.obtener_valor(),destino.obtener_valor())
+
 
     def GrafoDorogovtsevMendes(self,nodos):
         """
@@ -305,6 +314,7 @@ class Grafo:
             CorNodos.pop()
             i+=1
 
+
     def grafoBarabasiAlbert(self,nodos,costomax):
         """
         Genera el grafo de Barabási-Albert
@@ -325,7 +335,11 @@ class Grafo:
                     if random.random() < Pv:
                         self.agregar_arista(exisN.obtener_valor(),valnodo)
 
-    #comienza proyecto 2
+    ###################################################
+    ###################################################
+    ############# Algoritmos de recorrido #############
+    #COMIENZA PROYECTO 2
+
     def BFS(self, inicio):
         """
         Búsqueda a lo ancho (Breadth-First Search)
@@ -351,6 +365,7 @@ class Grafo:
                     cola.append(vecino)
                     arbolBFS.agregar_arista(nodo_actual.obtener_valor(), valor_vecino)
         return arbolBFS
+
 
     def DfsR(self, inicio):
         """
@@ -403,3 +418,81 @@ class Grafo:
         
         return arbol_dfsi
 
+
+    ###################################################
+    ###################################################
+    ############# Algoritmos de caminos ###############
+    #COMIENZA PROYECTO 3
+
+    def Dijkstra(self, inicio):
+        """
+        Algoritmo de Dijkstra para encontrar el árbol de caminos más cortos desde un nodo inicial.
+        
+        Args:
+            inicio: Valor del nodo inicial
+            
+        Returns:
+            Un objeto de la clase Grafo que representa el árbol de caminos más cortos,
+            y un diccionario con las distancias de cada nodo.
+        """
+        # CORRECCIÓN: ObtenerNodo -> obtener_nodo
+        nodo_inicio = self.obtener_nodo(inicio)
+        if not nodo_inicio:
+            return Grafo()
+        
+        # Inicializar estructuras
+        # CORRECCIÓN: ObtenerNodos -> obtener_nodos
+        # CORRECCIÓN: ObtenerValor -> obtener_valor
+        distancias = {nodo.obtener_valor(): float('inf') for nodo in self.obtener_nodos()}
+        distancias[inicio] = 0
+        visitados = set()
+        cola_prioridad = [(0, nodo_inicio)]  # (distancia, nodo)
+        arbol_dijkstra = Grafo()
+        
+        # CORRECCIÓN: AgregarNodo -> agregar_nodo
+        arbol_dijkstra.agregar_nodo(inicio)
+        
+        while cola_prioridad:
+            # Nota: Para una implementación eficiente de Dijkstra,
+            # 'cola_prioridad' debería ser una cola de prioridad real (ej. usando 'heapq').
+            # Si se usa una lista, pop(0) y sort la hacen O(n^2) o peor.
+            # Aquí mantengo la lógica actual de lista, pero solo corrijo los nombres.
+            
+            distancia_actual, nodo_actual = cola_prioridad.pop(0)
+            
+            # CORRECCIÓN: ObtenerValor -> obtener_valor
+            valor_actual = nodo_actual.obtener_valor()
+            
+            if valor_actual in visitados:
+                continue
+                
+            visitados.add(valor_actual)
+            
+            # CORRECCIÓN: ObtenerVecinos -> obtener_vecinos
+            for vecino in nodo_actual.obtener_vecinos():
+                # CORRECCIÓN: ObtenerValor -> obtener_valor
+                valor_vecino = vecino.obtener_valor()
+                
+                # Suponiendo peso 1 para las aristas (como en tu código original)
+                nueva_distancia = distancia_actual + 1 
+                
+                if nueva_distancia < distancias[valor_vecino]:
+                    distancias[valor_vecino] = nueva_distancia
+                    
+                    # Agregar a la cola de prioridad y reordenar
+                    cola_prioridad.append((nueva_distancia, vecino))
+                    cola_prioridad.sort(key=lambda x: x[0])  # Ordenar por distancia
+                    
+                    # Agregar nodo y arista al árbol de caminos más cortos
+                    # CORRECCIÓN: AgregarNodo -> agregar_nodo
+                    arbol_dijkstra.agregar_nodo(valor_vecino)
+                    # CORRECCIÓN: AgregarArista -> agregar_arista
+                    arbol_dijkstra.agregar_arista(valor_actual, valor_vecino)
+                    
+        # Crear un diccionario de distancias para cada nodo y su respectivo valor de distancia
+        # Esto es un formato específico para el archivo .dot
+        strdistancias ={}
+        for nodo, distancia in distancias.items():
+            strdistancias[nodo] = f"[label=\"{inicio}_({distancia})\"];"
+        
+        return arbol_dijkstra, strdistancias
