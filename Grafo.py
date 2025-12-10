@@ -435,32 +435,22 @@ class Grafo:
             Un objeto de la clase Grafo que representa el árbol de caminos más cortos,
             y un diccionario con las distancias de cada nodo.
         """
-        # CORRECCIÓN: ObtenerNodo -> obtener_nodo
         nodo_inicio = self.obtener_nodo(inicio)
         if not nodo_inicio:
             return Grafo()
         
         # Inicializar estructuras
-        # CORRECCIÓN: ObtenerNodos -> obtener_nodos
-        # CORRECCIÓN: ObtenerValor -> obtener_valor
         distancias = {nodo.obtener_valor(): float('inf') for nodo in self.obtener_nodos()}
         distancias[inicio] = 0
         visitados = set()
         cola_prioridad = [(0, nodo_inicio)]  # (distancia, nodo)
         arbol_dijkstra = Grafo()
         
-        # CORRECCIÓN: AgregarNodo -> agregar_nodo
         arbol_dijkstra.agregar_nodo(inicio)
         
         while cola_prioridad:
-            # Nota: Para una implementación eficiente de Dijkstra,
-            # 'cola_prioridad' debería ser una cola de prioridad real (ej. usando 'heapq').
-            # Si se usa una lista, pop(0) y sort la hacen O(n^2) o peor.
-            # Aquí mantengo la lógica actual de lista, pero solo corrijo los nombres.
-            
             distancia_actual, nodo_actual = cola_prioridad.pop(0)
             
-            # CORRECCIÓN: ObtenerValor -> obtener_valor
             valor_actual = nodo_actual.obtener_valor()
             
             if valor_actual in visitados:
@@ -468,9 +458,7 @@ class Grafo:
                 
             visitados.add(valor_actual)
             
-            # CORRECCIÓN: ObtenerVecinos -> obtener_vecinos
             for vecino in nodo_actual.obtener_vecinos():
-                # CORRECCIÓN: ObtenerValor -> obtener_valor
                 valor_vecino = vecino.obtener_valor()
                 
                 # Suponiendo peso 1 para las aristas (como en tu código original)
