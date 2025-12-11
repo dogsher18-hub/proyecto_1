@@ -122,6 +122,44 @@ class Grafo:
                     nodo_origen in nodo_destino.obtener_vecinos())
         
 
+    def eliminar_arista(self, origen, destino):
+        """
+        Elimina una arista entre dos nodos si existe.
+        """
+        nodo_origen = self.obtener_nodo(origen)
+        nodo_destino = self.obtener_nodo(destino)
+        if not nodo_origen or not nodo_destino:
+            return False
+
+        tam_inicial = len(self.aristas)
+        self.aristas = [
+            ar for ar in self.aristas
+            if not (
+                (ar.obtener_nodos()[0] == nodo_origen and ar.obtener_nodos()[1] == nodo_destino) or
+                (not self.dirigido and ar.obtener_nodos()[0] == nodo_destino and ar.obtener_nodos()[1] == nodo_origen)
+            )
+        ]
+
+        # Actualiza vecinos
+        nodo_origen.obtener_vecinos().pop(nodo_destino, None)
+        if not self.dirigido:
+            nodo_destino.obtener_vecinos().pop(nodo_origen, None)
+
+        return len(self.aristas) < tam_inicial
+
+
+    def copia(self):
+        """
+        Devuelve una copia superficial del grafo (nodos y aristas).
+        """
+        nuevo_grafo = Grafo(self.dirigido)
+        for nodo in self.obtener_nodos():
+            nuevo_grafo.agregar_nodo(nodo.obtener_valor())
+        for arista in self.aristas:
+            origen, destino = arista.obtener_nodos()
+            nuevo_grafo.agregar_arista(origen.obtener_valor(), destino.obtener_valor())
+        return nuevo_grafo
+
 
     def __str__(self):
         """
@@ -484,3 +522,107 @@ class Grafo:
             strdistancias[nodo] = f"[label=\"{inicio}_({distancia})\"];"
         
         return arbol_dijkstra, strdistancias
+    
+    ###################################################
+    ###################################################
+    ###################################################
+    #COMIENZA PROYECTO 4
+
+    def Kruskal(self):
+        """
+        Algoritmo de Kruskal para encontrar el árbol de expansión mínima.
+        
+        Returns:
+            Un objeto de la clase Grafo que representa el árbol de expansión mínima
+        """
+        arbol_kruskal = Grafo(self.dirigido)
+        # Ordenar las aristas por peso (aquí asumimos peso 1 para todas las aristas)
+        aristas_ordenadas = sorted(self.aristas, key=lambda x: 1)
+        # Inicializar conjuntos disjuntos para cada nodo
+        conjuntos = {nodo.obtener_valor(): {nodo.obtener_valor()} for nodo in self.obtener_nodos()}
+        for arista in aristas_ordenadas:
+            origen = arista.obtener_nodos()[0].obtener_valor()
+            destino = arista.obtener_nodos()[1].obtener_valor()
+            # Verificar si los nodos de la arista están en conjuntos diferentes
+            if conjuntos[origen] != conjuntos[destino]:
+                # Unir los conjuntos
+                conjunto_unido = conjuntos[origen].union(conjuntos[destino])
+                for nodo in conjunto_unido:
+                    conjuntos[nodo] = conjunto_unido
+                # Agregar la arista al árbol de expansión mínima
+                arbol_kruskal.agregar_arista(origen, destino)
+        return arbol_kruskal
+
+    def KruskalInverso(self):
+        """
+        Algoritmo de Kruskal inverso (Reverse-Delete) para encontrar el árbol de expansión mínima.
+        Elimina aristas de mayor a menor peso, manteniendo el grafo conectado.
+        Returns:
+            Un objeto de la clase Grafo que representa el árbol de expansión mínima
+        """
+        # Copia del grafo original
+        arbol = self.copia()
+        # Ordenar aristas de mayor a menor peso (peso 1, así que solo invierte)
+        aristas_ordenadas = sorted(arbol.obtener_aristas(), key=lambda x: 1,reverse=True)
+        # Recorrer las aristas en orden descendente
+        for arista in aristas_ordenadas:
+            origen = arista.obtener_nodos()[0].obtener_valor()
+            destino = arista.obtener_nodos()[1].obtener_valor()
+            # Eliminar la arista
+            arbol.eliminar_arista(origen, destino)
+            # Verificar si el grafo sigue conectado
+            if not arbol.Conectado():
+                # Si se desconecta, volver a agregar la arista
+                arbol.agregar_arista(origen, destino)
+        return arbol
+
+    def Conectado(self):
+        """
+        Verifica si el grafo esta conectado con todos los nodos  usando BFS.
+        Returns:
+            True si esta conectado , False no estan todos los nodos.
+        """
+        nodos = self.obtener_nodos()
+        if not nodos:
+            return "El grafo está vacío"
+        arbolBfs = self.BFS(nodos[0].obtener_valor())
+        
+        if len(nodos) != len(arbolBfs.obtener_nodos()):
+            return False
+        else:
+            return True
+
+    def Prim(self):
+        """
+        Algoritmo de Prim para encontrar el árbol de expansión mínima.
+
+        Returns:
+            Un objeto de la clase Grafo que representa el árbol de expansión mínima
+        """
+        arbol_prim = Grafo(self.dirigido)
+        nodos = self.obtener_nodos()
+        if not nodos:
+            return arbol_prim
+        visitados = set()
+        cola_prioridad = []
+        # Comenzar desde un nodo arbitrario
+        nodo_inicio = nodos[0]
+        visitados.add(nodo_inicio.obtener_valor())
+        arbol_prim.agregar_nodo(nodo_inicio.obtener_valor())
+        # Agregar vecinos del nodo inicial a la cola de prioridad
+        for vecino in nodo_inicio.obtener_vecinos():
+            cola_prioridad.append((1, nodo_inicio, vecino))  # (peso, origen, destino)
+        # Mientras haya nodos en la cola de prioridad
+        while cola_prioridad:
+            # Ordenar la cola por peso (aunque todos son 1, por si acaso)
+            cola_prioridad.sort(key=lambda x: x[0])
+            peso, origen, destino = cola_prioridad.pop(0)
+            valor_destino = destino.obtener_valor()
+            if valor_destino not in visitados:
+                visitados.add(valor_destino)
+                arbol_prim.agregar_nodo(valor_destino)
+                arbol_prim.agregar_arista(origen.obtener_valor(), valor_destino)
+                for vecino in destino.obtener_vecinos():
+                    if vecino.obtener_valor() not in visitados:
+                        cola_prioridad.append((1, destino, vecino))
+        return arbol_prim
